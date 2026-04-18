@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Calculadora Profissional | Nexus</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0a0f1e 0%, #0f172a 50%, #1a1f35 100%);
+      font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fundo animado com partículas e gradientes móveis */
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(34, 197, 94, 0.06) 0%, transparent 50%),
+        radial-gradient(circle at 40% 20%, rgba(245, 158, 11, 0.05) 0%, transparent 50%);
+      animation: gradientShift 12s ease infinite;
+      z-index: 0;
+    }
+
+    @keyframes gradientShift {
+      0% { opacity: 0.6; transform: scale(1);}
+      50% { opacity: 1; transform: scale(1.05);}
+      100% { opacity: 0.6; transform: scale(1);}
+    }
+
+    /* Partículas flutuantes */
+    body::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(2px 2px at 15% 30%, rgba(255,255,255,0.15) 1px, transparent 1px),
+        radial-gradient(3px 3px at 75% 65%, rgba(255,255,255,0.1) 1px, transparent 1px),
+        radial-gradient(1px 1px at 45% 85%, rgba(255,255,255,0.2) 1px, transparent 1px),
+        radial-gradient(2px 2px at 90% 15%, rgba(255,255,255,0.12) 1px, transparent 1px);
+      background-size: 200px 200px, 300px 300px, 150px 150px, 250px 250px;
+      background-repeat: no-repeat;
+      animation: floatParticles 20s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes floatParticles {
+      0% { background-position: 0% 0%, 0% 0%, 0% 0%, 0% 0%;}
+      100% { background-position: 200px 200px, 300px 300px, 150px 150px, 250px 250px;}
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(20px);
+      border-radius: 48px;
+      padding: 24px;
+      box-shadow: 
+        0 25px 45px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 0.05);
+      width: 380px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 30px 55px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    /* Header com relógio e branding */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 20px;
+      padding: 0 8px;
+    }
+
+    .brand {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #38bdf8, #22c55e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-transform: uppercase;
+    }
+
+    .clock {
+      font-family: 'Courier New', 'Fira Code', monospace;
+      font-size: 1.35rem;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 6px 14px;
+      border-radius: 40px;
+      letter-spacing: 2px;
+      color: #86efac;
+      text-shadow: 0 0 8px rgba(34, 197, 94, 0.3);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    .display {
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(8px);
+      font-size: 2.5rem;
+      font-weight: 500;
+      padding: 24px 20px;
+      border-radius: 32px;
+      text-align: right;
+      margin-bottom: 24px;
+      font-family: 'Courier New', 'Fira Code', monospace;
+      letter-spacing: 2px;
+      color: #e2e8f0;
+      word-wrap: break-word;
+      word-break: break-all;
+      min-height: 100px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.3), 0 1px 0 rgba(255,255,255,0.05);
+      transition: all 0.2s;
+    }
+
+    .display:focus {
+      outline: none;
+      border-color: #22c55e;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      padding: 18px 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 28px;
+      cursor: pointer;
+      background: rgba(51, 65, 85, 0.7);
+      backdrop-filter: blur(4px);
+      color: #f1f5f9;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      font-family: inherit;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    button:active {
+      transform: scale(0.94);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    button:hover {
+      background: rgba(71, 85, 105, 0.9);
+      transform: translateY(-2px);
+    }
+
+    .operator {
+      background: rgba(245, 158, 11, 0.8);
+      color: #0f172a;
+      font-weight: 700;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    .operator:hover {
+      background: rgba(251, 191, 36, 0.9);
+    }
+
+    .equal {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      grid-column: span 2;
+      color: white;
+      font-weight: 700;
+      box-shadow: 0 6px 14px rgba(34, 197, 94, 0.3);
+    }
+
+    .equal:hover {
+      background: linear-gradient(135deg, #4ade80, #22c55e);
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+    }
+
+    .clear {
+      background: rgba(239, 68, 68, 0.8);
+    }
+
+    .clear:hover {
+      background: rgba(248, 113, 113, 0.9);
+    }
+
+    /* Botão especial de porcentagem e outros */
+    .special {
+      background: rgba(100, 116, 139, 0.7);
+    }
+
+    /* Footer com indicação sutil */
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.7rem;
+      color: #64748b;
+      letter-spacing: 0.5px;
+    }
+
+    /* Efeito de foco animado no display */
+    @keyframes pulseGlow {
+      0% { text-shadow: 0 0 0px rgba(34,197,94,0);}
+      100% { text-shadow: 0 0 6px rgba(34,197,94,0.3);}
+    }
+
+    /* Responsividade */
+    @media (max-width: 450px) {
+      .container {
+        width: 100%;
+        max-width: 340px;
+        padding: 18px;
+      }
+      button {
+        padding: 14px 0;
+        font-size: 1.1rem;
+      }
+      .display {
+        font-size: 2rem;
+        padding: 18px 16px;
+      }
+      .clock {
+        font-size: 1rem;
+        padding: 4px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand">⚡ NEXUS CALC</div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+
+  <div class="display" id="display" contenteditable="false">0</div>
+
+  <div class="buttons">
+    <button class="clear special" onclick="clearDisplay()" aria-label="Limpar">AC</button>
+    <button class="special" onclick="appendPercentage()" aria-label="Porcentagem">%</button>
+    <button class="operator" onclick="appendOperator('/')" aria-label="Divisão">÷</button>
+    <button class="operator" onclick="appendOperator('*')" aria-label="Multiplicação">×</button>
+
+    <button onclick="appendNumber('7')">7</button>
+    <button onclick="appendNumber('8')">8</button>
+    <button onclick="appendNumber('9')">9</button>
+    <button class="operator" onclick="appendOperator('-')" aria-label="Subtração">−</button>
+
+    <button onclick="appendNumber('4')">4</button>
+    <button onclick="appendNumber('5')">5</button>
+    <button onclick="appendNumber('6')">6</button>
+    <button class="operator" onclick="appendOperator('+')" aria-label="Adição">+</button>
+
+    <button onclick="appendNumber('1')">1</button>
+    <button onclick="appendNumber('2')">2</button>
+    <button onclick="appendNumber('3')">3</button>
+    <button onclick="calculate()" class="equal" aria-label="Resultado">=</button>
+
+    <button onclick="appendNumber('0')" style="grid-column: span 1;">0</button>
+    <button onclick="appendDecimal()" class="special">.</button>
+    <button onclick="backspace()" class="special" aria-label="Apagar">⌫</button>
+  </div>
+  <div class="footer">
+    • precision mode •
+  </div>
+</div>
+
+<script>
+  // Elemento do display principal
+  const displayElement = document.getElementById("display");
+  
+  // Estado atual da expressão/valor
+  let currentExpression = "0";
+  let lastResult = null;
+  let justCalculated = false;
+
+  // Atualiza o display de forma segura
+  function updateDisplay() {
+    if (currentExpression === "" || currentExpression === null) {
+      currentExpression = "0";
+    }
+    // Formata para mostrar sem trailing point excessivo, mas mantendo fidelidade
+    let showValue = currentExpression;
+    // Se for um número muito longo, mantém, mas podemos encurtar visualmente (opcional)
+    if (showValue.length > 28) {
+      showValue = parseFloat(showValue).toExponential(10);
+    }
+    displayElement.innerText = showValue;
+  }
+
+  // Limpa tudo (reset)
+  function clearDisplay() {
+    currentExpression = "0";
+    lastResult = null;
+    justCalculated = false;
+    updateDisplay();
+  }
+
+  // Função para adicionar números com lógica profissional
+  function appendNumber(num) {
+    // Se o último cálculo foi realizado, recomeça a expressão
+    if (justCalculated) {
+      currentExpression = num;
+      justCalculated = false;
+      lastResult = null;
+      updateDisplay();
+      return;
+    }
+    
+    // Se o valor atual é "0" e não tem ponto decimal, substitui
+    if (currentExpression === "0") {
+      currentExpression = num;
+    } else {
+      // Previne múltiplos zeros no início
+      if (!(currentExpression === "0" && num === "0")) {
+        currentExpression += num;
+      } else if (currentExpression !== "0") {
+        currentExpression += num;
+      }
+    }
+    updateDisplay();
+  }
+
+  // Adicionar operador (+, -, *, /)
+  function appendOperator(op) {
+    // Se acabou de calcular um resultado, usa o resultado como base
+    if (justCalculated && lastResult !== null) {
+      currentExpression = lastResult.toString();
+      justCalculated = false;
+    }
+    
+    // Evita operador no início da expressão
+    if (currentExpression === "" || currentExpression === "0") {
+      if (op === '-') {
+        // Permite números negativos
+        currentExpression = '-';
+        updateDisplay();
+      }
+      return;
+    }
+    
+    const lastChar = currentExpression[currentExpression.length - 1];
+    // Se o último caractere já é um operador, substitui pelo novo operador
+    if (isOperator(lastChar)) {
+      // Substitui o operador antigo
+      currentExpression = currentExpression.slice(0, -1) + op;
+      updateDisplay();
+      return;
+    }
+    
+    // Adiciona operador normalmente
+    currentExpression += op;
+    updateDisplay();
+  }
+  
+  // Verifica se caractere é operador matemático
+  function isOperator(char) {
+    return char === '+' || char === '-' || char === '*' || char === '/';
+  }
+  
+  // Porcentagem inteligente: calcula porcentagem do último número
+  function appendPercentage() {
+    if (justCalculated) {
+      clearDisplay();
+    }
+    
+    // Extrai último número da expressão para aplicar porcentagem
+    const expression = currentExpression;
+    const match = expression.match(/([\d\.]+)([+\-*/]?)$/);
+    if (match) {
+      let lastNumber = parseFloat(match[1]);
+      if (isNaN(lastNumber)) return;
+      
+      let percentValue = lastNumber / 100;
+      
+      // Se existe um operador anterior, a porcentagem age sobre o número anterior
+      const operatorMatch = expression.match(/([+\-*/])([\d\.]+)$/);
+      if (operatorMatch) {
+        const op = operatorMatch[1];
+        const prevNumber = parseFloat(expression.slice(0, expression.lastIndexOf(op)));
+        if (!isNaN(prevNumber)) {
+          if (op === '+' || op === '-') {
+            percentValue = prevNumber * (lastNumber / 100);
+          } else if (op === '*' || op === '/') {
+            percentValue = lastNumber / 100;
+          }
+        }
+        currentExpression = expression.slice(0, expression.lastIndexOf(op) + 1) + percentValue.toString();
+      } else {
+        // Sem operador, apenas substitui pelo valor percentual
+        currentExpression = percentValue.toString();
+      }
+      updateDisplay();
+    }
+  }
+  
+  // Adicionar ponto decimal corretamente
+  function appendDecimal() {
+    if (justCalculated) {
+      currentExpression = "0.";
+      justCalculated = false;
+      updateDisplay();
+      return;
+    }
+    
+    // Encontra o último número na expressão
+    const parts = currentExpression.split(/[\+\-\*\/]/);
+    const lastNumber = parts[parts.length - 1];
+    if (!lastNumber.includes('.')) {
+      if (lastNumber === "" || currentExpression.endsWith('.')) return;
+      currentExpression += ".";
+    }
+    updateDisplay();
+  }
+  
+  // Função backspace (apagar último caractere)
+  function backspace() {
+    if (justCalculated) {
+      clearDisplay();
+      return;
+    }
+    if (currentExpression.length === 1 || (currentExpression.length === 2 && currentExpression.startsWith('-'))) {
+      currentExpression = "0";
+    } else {
+      currentExpression = currentExpression.slice(0, -1);
+      if (currentExpression === "") currentExpression = "0";
+    }
+    updateDisplay();
+  }
+  
+  // Cálculo com segurança e tratamento de erros elegante
+  function calculate() {
+    if (currentExpression === "" || currentExpression === "Erro") {
+      clearDisplay();
+      return;
+    }
+    
+    // Prepara a expressão para avaliação: substitui ÷ e ×
+    let expr = currentExpression.replace(/÷/g, '/').replace(/×/g, '*');
+    
+    // Tratamento para porcentagens já resolvidas, mas segurança adicional
+    try {
+      // Avaliação segura usando Function ao invés de eval (mais controlado)
+      const sanitized = expr.replace(/[^0-9+\-*/%().]/g, '');
+      if (sanitized.length === 0) throw new Error("Expressão inválida");
+      
+      // Usamos Function para maior segurança em contexto restrito
+      let result = Function('"use strict"; return (' + sanitized + ')')();
+      
+      // Tratamento de resultados decimais e infinitos
+      if (!isFinite(result)) {
+        throw new Error("Indefinido");
+      }
+      
+      // Arredondamento profissional: até 10 casas decimais para evitar floats gigantes
+      if (typeof result === 'number') {
+        result = parseFloat(result.toFixed(10));
+        // Remove trailing zeros desnecessários, mas mantém precisão
+        result = Number(result);
+      }
+      
+      lastResult = result;
+      currentExpression = result.toString();
+      justCalculated = true;
+      updateDisplay();
+      
+      // Pequeno efeito visual de flash no display
+      displayElement.style.transform = 'scale(1.01)';
+      setTimeout(() => { displayElement.style.transform = ''; }, 120);
+    } catch (error) {
+      currentExpression = "Erro";
+      updateDisplay();
+      setTimeout(() => {
+        if (currentExpression === "Erro") {
+          clearDisplay();
+        }
+      }, 1200);
+    }
+  }
+  
+  // Atualiza o relógio com animação de estilo profissional
+  function updateClock() {
+    const now = new Date();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    const clockElement = document.getElementById("clock");
+    if (clockElement) {
+      clockElement.innerText = `${hours}:${minutes}:${seconds}`;
+      // Efeito sutil de brilho
+      clockElement.style.textShadow = `0 0 6px rgba(34, 197, 94, ${0.3 + Math.sin(Date.now() / 1000) * 0.1})`;
+    }
+  }
+  
+  // Adicionar suporte a teclado (experiência profissional)
+  function handleKeyboard(event) {
+    const key = event.key;
+    const validNumbers = ['0','1','2','3','4','5','6','7','8','9'];
+    const operators = ['+', '-', '*', '/'];
+    
+    if (validNumbers.includes(key)) {
+      event.preventDefault();
+      appendNumber(key);
+    } else if (operators.includes(key)) {
+      event.preventDefault();
+      let opMap = { '*': '*', '/': '/', '+': '+', '-': '-' };
+      if (key === '/') appendOperator('/');
+      else if (key === '*') appendOperator('*');
+      else appendOperator(key);
+    } else if (key === '.') {
+      event.preventDefault();
+      appendDecimal();
+    } else if (key === 'Enter' || key === '=') {
+      event.preventDefault();
+      calculate();
+    } else if (key === 'Escape' || key === 'c' || key === 'C') {
+      event.preventDefault();
+      clearDisplay();
+    } else if (key === 'Backspace') {
+      event.preventDefault();
+      backspace();
+    } else if (key === '%') {
+      event.preventDefault();
+      appendPercentage();
+    }
+  }
+  
+  // Inicialização e event listeners
+  window.addEventListener('load', () => {
+    updateClock();
+    setInterval(updateClock, 1000);
+    setInterval(() => {
+      // Animação sutil no brilho do relógio
+      const clockEl = document.getElementById("clock");
+      if (clockEl && document.hasFocus()) {
+        const intensity = 0.2 + Math.sin(Date.now() / 800) * 0.1;
+        clockEl.style.textShadow = `0 0 ${4 + intensity * 4}px rgba(34, 197, 94, 0.4)`;
+      }
+    }, 400);
+    
+    // Adiciona evento de teclado
+    window.addEventListener('keydown', handleKeyboard);
+    
+    // Previne que o display contenteditable cause problemas
+    displayElement.setAttribute('contenteditable', 'false');
+  });
+  
+  // Exportar funções para onclick no HTML
+  window.clearDisplay = clearDisplay;
+  window.appendNumber = appendNumber;
+  window.appendOperator = appendOperator;
+  window.appendPercentage = appendPercentage;
+  window.appendDecimal = appendDecimal;
+  window.calculate = calculate;
+  window.backspace = backspace;
+  
+  // Atualização inicial
+  updateDisplay();
+</script>
+</body>
+</html>
